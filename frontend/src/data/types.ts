@@ -31,6 +31,12 @@ export type PageResult = {
 export type ActionResult = {
   ok: boolean
   message: string
+  /** 幂等去重命中：本次提交没有新增记录，返回的是已存在的同一笔出动。 */
+  duplicated?: boolean
+  /** 去重/操作命中的既有记录 id。 */
+  rowId?: number
+  /** 附加业务数据（如收队定位收据）。 */
+  data?: unknown
 }
 
 export type OverviewResult = {

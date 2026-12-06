@@ -13,9 +13,13 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/DispatchView.vue       出动核对台（M27 双站去重/收据/转站）
+│   ├── src/components/DispatchDesk.vue  出动身份核对台面板（也内嵌于 mission/debrief 页）
 │   ├── src/domain/           每个模块独立数据计算与状态逻辑
-│   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
-│   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
+│   │   ├── dispatch-identity.ts  出动复合身份、报警时间/站点证据匹配与去重规划
+│   │   └── dispatch-flow.ts      收队定位收据、认领/核查/转站/重认跨模块引擎
+│   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出、出动流转门面
+│   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化（含 dispatch-ledger）
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
 ├── .gitignore
 └── docker-compose.yml
@@ -62,6 +66,43 @@ npm run build
 | 水源定位 | `hydrant` | 水源 | 水源编号、水源类型、水源压力 |
 | 障碍物标记 | `barrier` | 障碍 | 障碍编号、障碍类型、障碍位置 |
 | 出警简报 | `report` | 简报 | 简报编号、任务摘要、处置时长 |
+
+## 出动身份去重与收队定位（同编号 M27 双站情景）
+
+任务短编号（如 `M27`）只在单站范围内有意义，两站同一天可能共用同一短编号。
+系统以**复合出动身份**作为去重与跨模块挂钩的唯一判据：
+
+```text
+任务编号 + 原报警时间 + 站点证据（站点 / 值班簿 / 现场编号）
+```
+
+- 手机恢复旧提交、重复保存同一笔出动（相同手机提交号或相同身份事实）只生效一次，
+  `createEntry('mission', values, { submitToken })` 命中既有记录时返回
+  `{ ok: true, duplicated: true, rowId, message }`，列表不新增。
+- A 站 `M27`（报警时间 `08:10`、A 站值班簿）重发只留一条；B 站凭 B 站值班簿、
+  不同报警时间（`09:42`）与现场编号独立登记 `M27`，两条记录可按事实分别回查。
+- 收队总结跨模块使用**收队定位收据**（`DispatchReceipt`，含收据号、受理号、
+  站点、原报警时间、值班簿、现场编号与事件流水）：
+  - `claimDispatch` 领取历史处置并开具收据，确认结果回写到任务待办行
+    （`收队收据号 / 受理号 / 认领状态` 等字段），同时可生成挂钩收据的收队总结；
+  - 迟到的已签值班簿经 `receiveDutyLogEvidence` 与每张收据同时核对报警时间和站点证据：
+    不同报警时间判为独立出动；同号同报警时间但站点证据不相容（或原收据未钉站点）
+    则转入「归属待核」；
+  - `inspectDispatchClaim` 给出原认领能否续办的核查结论；通过后
+    `continueOriginalClaim` / `completeOriginalClaim` 办完原认领；
+  - `transferDispatchClaim` 把已受理处置转给另一站再核（受理号沿用，原收据留痕转出，
+    生成接收站新收据），`reclaimDispatch` 由接收站凭本站值班簿重认；
+  - `queryDebriefSources({ station, alarmTime, dutyLog })` 按来源事实查各站总结，
+    保证站 B 历史不会被误归到站 A；总结执行「总结确认」时经
+    `runAction('debrief', id, '总结确认')` 自动把确认结果回写任务待办。
+- 领域规则在 `frontend/src/domain/dispatch-identity.ts`（归一/匹配/分类/规划）与
+  `frontend/src/domain/dispatch-flow.ts`（收据、认领、核查、转站、重认引擎），
+  台账持久化在 `frontend/src/data/dispatch-ledger.ts`（localStorage 键
+  `rescue-logger:dispatch-ledger`），统一门面仍在 `frontend/src/api/local-service.ts`
+  （另导出 `登记出动`、`领取处置开具收据`、`转给另一站再核`、`按来源查总结` 等中文别名）。
+- 界面入口：侧边栏「出动核对台」（路由 `/dispatch`，组件
+  `frontend/src/components/DispatchDesk.vue`），并内嵌在「任务登记」「收队总结」
+  工作台页面底部；台内有「载入 M27 双站情景」按钮可一键复现题述全链路。
 
 ## 约定
 

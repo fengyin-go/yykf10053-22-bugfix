@@ -253,3 +253,57 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* ===== 出动身份核对台（S11） ===== */
+.notice-text { color: #175849; font-weight: 600; }
+.foot-messages { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.desk { margin: 22px 0 8px; display: flex; flex-direction: column; gap: 14px; }
+.desk-head h3 { margin: 0 0 6px; font-size: 20px; color: #163e32; }
+.desk-rule { margin: 0; font-size: 13px; line-height: 1.8; color: var(--muted); background: #fff; border: 1px solid var(--border); border-left: 4px solid #708c70; border-radius: 8px; padding: 10px 14px; }
+.desk-banner { border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.7; border: 1px solid transparent; }
+.desk-banner.banner-ok { background: #e8f3e4; border-color: #b9d6b0; color: #1f5230; }
+.desk-banner.banner-err { background: #fdecea; border-color: #f3b8b2; color: #b42318; }
+.desk-banner.banner-info { background: #eef4fb; border-color: #bcd4f0; color: #1d4e89; }
+.desk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+.desk-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.desk-card h4 { margin: 0 0 12px; font-size: 15px; color: #163e32; }
+.desk-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.desk-card-head h4 { margin-bottom: 12px; }
+.desk-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.desk-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.desk-field.wide { grid-column: 1 / -1; }
+.desk-field input { font: inherit; border: 1px solid #9eafa4; border-radius: 6px; padding: 8px; min-height: 38px; width: 100%; }
+.desk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.desk-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.desk-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+.desk-filter label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.desk-filter input { font: inherit; border: 1px solid #9eafa4; border-radius: 6px; padding: 8px; min-height: 38px; min-width: 150px; }
+.desk-table td, .desk-table th { white-space: nowrap; }
+.desk-table td:nth-child(3), .desk-table th:nth-child(3) { white-space: normal; min-width: 9em; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; }
+.receipt-chip { display: inline-block; background: #e6ede7; color: #163e32; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.status-pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; white-space: nowrap; }
+.status-pill.pill-ok { background: #e8f3e4; color: #1f5230; }
+.status-pill.pill-warn { background: #fdf3e2; color: #8a5410; }
+.status-pill.pill-info { background: #eef2f7; color: #344e40; }
+.desk-actions-cell { min-width: 220px; }
+.inspection-panel { margin-top: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafbf8; padding: 14px; }
+.inspection-panel h5 { margin: 0 0 8px; font-size: 14px; color: #163e32; }
+.inspection-conclusion { margin: 0 0 10px; font-size: 13px; line-height: 1.8; font-weight: 600; }
+.ok-text { color: #1f5230; }
+.warn-text { color: #8a5410; }
+.check-list { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.check-list li { font-size: 12.5px; line-height: 1.7; padding: 6px 10px; border-radius: 6px; background: #fff; border: 1px solid var(--border); }
+.check-pass { color: #1f5230; }
+.check-fail { color: #b42318; }
+.check-mark { font-weight: 700; margin-right: 4px; }
+.transfer-form { margin-top: 14px; border: 1px dashed #ab6e29; border-radius: 10px; background: #fffaf2; padding: 14px; }
+.transfer-form h5 { margin: 0 0 10px; font-size: 14px; color: #6b4310; }
+.reclaim-name { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.reclaim-name input { font: inherit; border: 1px solid #9eafa4; border-radius: 6px; padding: 7px 9px; min-height: 36px; min-width: 180px; }
+@media (max-width: 720px) {
+  .desk-grid { grid-template-columns: 1fr; }
+  .desk-filter input { min-width: 120px; flex: 1; }
+  .reclaim-name { width: 100%; }
+  .reclaim-name input { flex: 1; }
+}

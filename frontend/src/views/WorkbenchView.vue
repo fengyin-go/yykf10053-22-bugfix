@@ -70,6 +70,16 @@
       </tbody>
     </table></div>
 
+    <footer class="page-foot">
+      <span>共 {{ total }} 条{{ meta.name }}记录</span>
+      <span class="foot-messages">
+        <span v-if="noticeMessage" class="notice-text" data-testid="action-notice">{{ noticeMessage }}</span>
+        <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
+      </span>
+    </footer>
+
+    <DispatchDesk v-if="meta.key === 'mission' || meta.key === 'debrief'" @changed="reload" />
+
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
         <h3>登记{{ meta.entity }}</h3>
@@ -85,11 +95,6 @@
         </div>
       </form>
     </div>
-
-    <footer class="page-foot">
-      <span>共 {{ total }} 条{{ meta.name }}记录</span>
-      <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
-    </footer>
   </section>
 </template>
 
@@ -103,6 +108,7 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import DispatchDesk from '@/components/DispatchDesk.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -110,6 +116,7 @@ const meta = moduleMeta(props.moduleKey)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
+const noticeMessage = ref('')
 const filters = ref<Record<string, string>>({})
 const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
@@ -147,6 +154,7 @@ async function exportRows() {
 function openCreate() {
   createValues.value = Object.fromEntries(meta.fields.map((field) => [field, '']))
   errorMessage.value = ''
+  noticeMessage.value = ''
   showCreate.value = true
 }
 
@@ -156,6 +164,7 @@ async function submitCreate() {
   try {
     const result = await createEntry(meta.key, createValues.value)
     if (!result.ok) throw new Error(result.message)
+    noticeMessage.value = result.message
     showCreate.value = false
     await reload()
   } catch (error) {
@@ -170,6 +179,7 @@ async function runAction(action: string, row: EntryRow) {
   try {
     const result = await applyAction(meta.key, Number(row.id), action)
     if (!result.ok) throw new Error(result.message)
+    noticeMessage.value = result.message
     await reload()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '操作失败'
